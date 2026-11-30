@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Compound — Nebyou Elias</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Noto+Serif+Ethiopic:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="compound.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="grain"></div>
+<div id="tags"></div>
+
+<div class="hud brand"><h1>The Compound</h1><div class="am">ነብዩ ኤልያስ · Nebyou Elias</div>
+  <span class="pill" id="found">0 / 18 works found</span><span class="pill" id="online">👥 1 here</span></div>
+<canvas class="hud map" id="map" width="300" height="300"></canvas>
+<div class="hud hint">W/S walk · A/D turn · Shift run · drag to look · scroll to zoom · E (or click) to interact</div>
+<div class="hud actions"><button class="btn alt" id="joyBtn">🕹 Joystick</button><button class="btn alt" id="waveBtn">👋 Wave (Q)</button></div>
+<div class="hud prompt" id="prompt"></div>
+<div class="toast" id="toast"></div>
+<div class="joy" id="joy"><div class="knob" id="knob"></div></div>
+
+<div class="overlay" id="artView"><span class="close">×</span>
+  <div class="viewer"><img id="artImg" alt=""><div class="meta"><div class="n" id="artN"></div><h2 id="artT"></h2>
+    <p id="artD"></p><button class="btn" id="artBuy">🖼 Buy a print</button></div></div>
+</div>
+<div class="overlay" id="aboutView"><span class="close">×</span>
+  <div class="about"><div class="am">ቡና ጠጡ · Have some coffee</div><h2>About Nebyou</h2>
+  <p>My practice moves between cultures, styles, and stories — each piece is my own take on the people, places, and situations I encounter. I draw attention to the small, overlooked details of everyday life, twisting familiar cultural sayings into new interpretations that make viewers sit with their own discomfort. I'm less interested in shock than in honesty: work that opens multiple readings and sparks conversation beyond the frame.</p></div>
+</div>
+<div class="overlay" id="shopView"><div class="sheet"><span class="close">×</span>
+  <header><div><div class="am">ህትመት · ሱቅ</div><h2>Print Shop</h2></div><button class="btn sp" id="bagBtn">🛍 Bag (0)</button></header>
+  <div id="shopGrid"><div class="cards" id="cards"></div></div>
+  <div id="shopDetail" hidden></div>
+  <div id="bagView" hidden></div>
+</div></div>
+<div class="overlay" id="contactView"><div class="sheet" style="width:min(720px,100%)"><span class="close">×</span>
+  <header><div><div class="am">ስልክ · ያግኙኝ</div><h2>Contact me</h2></div></header>
+  <p style="font-size:16px;line-height:1.6;margin-bottom:8px">Commissions, collaborations, prints or just to say hi — pick a line.</p>
+  <div class="links" id="contactLinks"></div>
+</div></div>
+<div class="overlay" id="cvView"><div class="sheet cv" style="width:min(820px,100%)"><span class="close">×</span>
+  <header><div><div class="am">ሥራ · Hire me</div><h2>Nebyou Elias — CV</h2></div><button class="btn sp" onclick="window.print()">🖨 Print / save PDF</button></header>
+  <div class="cvhead"><img src="me/about-4.jpg" alt="Nebyou Elias"><p><b>Mixed Media &amp; Digital Artist</b> · Addis Ababa, Ethiopia<br>feverprince101@gmail.com · +251 96 622 1480 · @disgustinglygud</p></div>
+  <h3>Medium &amp; Practice</h3><p>Mixed media, working primarily in digital illustration and painting. Visual art, film, and writing.</p>
+  <h3>Artist Statement</h3><p>My practice moves between cultures, styles, and stories — each piece is my own take on the people, places, and situations I encounter. At the center of my practice is a celebration of the human experience: ambition, struggle, relationship, and the moments that define us.</p>
+  <h3>Exhibitions &amp; Shows</h3><ul>
+    <li><span>2025 – 2026</span><div><b>Studio 11 Affordable Art Show</b>Addis Ababa, Ethiopia · Participated in 5 editions</div></li>
+    <li><span>Feb 2026</span><div><b>Global Creative Hangout</b>Creative Hub, Addis Ababa · Feb 28, 2026</div></li>
+    <li><span>Jun 2026</span><div><b>“Hate” — Getz Magazine Relaunch Exhibition</b>Artawi Gallery, Addis Ababa · Jun 27–28, 2026</div></li>
+    <li><span>Dec 2020</span><div><b>Group Exhibition</b>Rotaract Event, Addis Ababa · Dec 10, 2020</div></li></ul>
+  <h3>Press &amp; Features</h3><ul><li><span>2026</span><div><b>Interview Feature</b>The System Magazine</div></li></ul>
+  <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap"><a class="btn" id="hireTg" target="_blank" rel="noopener">✈️ Hire me on Telegram</a><a class="btn alt" href="https://wa.me/251966221480" target="_blank" rel="noopener">💬 WhatsApp</a><a class="btn alt" href="https://ig.me/m/disgustinglygud" target="_blank" rel="noopener">📷 Instagram DM</a><a class="btn alt" href="mailto:feverprince101@gmail.com?subject=Work%20enquiry">✉️ Email</a></div>
+</div></div>
+
+<div class="overlay" id="paintView"><div class="sheet" style="width:min(960px,100%)"><span class="close">×</span>
+  <header><div><div class="am">ሥዕል · Paint something</div><h2>The Easel</h2></div></header>
+  <div class="paintwrap"><canvas id="pc" width="600" height="800"></canvas>
+    <div><div style="font-size:12px;font-weight:700;margin-bottom:8px">COLOURS</div><div class="pal" id="pal"></div>
+      <div style="font-size:12px;font-weight:700;margin:16px 0 4px">BRUSH</div><div class="brushes" id="brushes"></div>
+      <div class="tools"><button class="btn alt" id="pUndo">↶ Undo</button><button class="btn alt" id="pClear">Clear</button>
+        <label class="btn alt" style="cursor:pointer">⬆ Upload a painting<input type="file" id="pFile" accept="image/*" hidden></label></div>
+      <div class="form"><input id="pTitle" placeholder="Title" maxlength="40"><input id="pBy" placeholder="Your name" maxlength="20"></div>
+      <button class="btn" id="pHang">🌳 Hang it on the tree</button>
+      <p class="note">Your painting will hang under the community tree next to the easel.</p></div></div>
+</div></div>
+
+<div class="intro" id="intro"><div class="wrap">
+  <div class="photos"><img src="me/about-1.jpg" alt="Nebyou Elias"><img src="me/about-2.jpg" alt="Nebyou Elias"><img src="me/about-3.jpg" alt="Nebyou Elias"><img src="me/about-4.jpg" alt="Nebyou Elias"></div>
+  <div>
+    <div class="am">እንኳን ደህና መጡ · Welcome</div>
+    <h1>Nebyou<br>Elias</h1>
+    <div class="role">[ Visual Artist ] · Addis Ababa</div>
+    <p>My practice moves between cultures, styles, and stories — each piece is my own take on the people, places, and situations I encounter. I draw attention to the small, overlooked details of everyday life, twisting familiar cultural sayings into new interpretations.</p>
+    <p>This is <b>The Compound</b>: an outdoor gallery in a village of gojo bets. Walk the market, sit for coffee, buy a print, and find all 18 works.</p>
+    <button class="btn" id="enter" disabled style="margin-top:10px">Loading the village…</button>
+    <div class="keys">W/S walk · A/D turn · Q to wave · 🕹 joystick on phones</div>
+  </div>
+</div></div>
+
+<div class="creator" id="creator">
+  <h2>Who's visiting?</h2><div class="am">ስምዎ ማን ነው?</div>
+  <label>YOUR NAME</label><input id="nm" maxlength="16" placeholder="e.g. Selam" autocomplete="off">
+  <label>SKIN</label><div class="sw" id="swSkin"></div>
+  <label>HAIR</label><div class="sw chips" id="swHair"></div>
+  <label>SHIRT</label><div class="sw" id="swShirt"></div>
+  <label>TROUSERS</label><div class="sw" id="swPants"></div>
+  <button class="btn" id="go">Start walking →</button>
+</div>
+
+<script type="module" src="compound.js"></script>
+</body>
+</html>
