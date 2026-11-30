@@ -126,6 +126,8 @@
   .joy{position:fixed;left:24px;bottom:24px;width:120px;height:120px;border-radius:50%;z-index:12;display:none;
     background:rgba(246,230,200,.35);border:3px solid rgba(29,20,16,.6);touch-action:none}
   .joy .knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:var(--ink)}
+  .adminlink{top:172px;right:14px;width:150px;text-align:center;pointer-events:auto;font:700 12px Inter,sans-serif;color:var(--ink);background:var(--cream);
+    border:2px solid var(--ink);border-radius:20px;padding:4px 0;text-decoration:none;box-shadow:2px 2px 0 var(--ink)}
   .joyon .joy{display:block} .touch .hint{display:none}
   .paintwrap{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:start}
   #pc{width:min(52vh,380px);aspect-ratio:3/4;background:#fff;border:6px solid var(--ink);border-radius:6px;touch-action:none;cursor:crosshair;display:block;box-shadow:6px 6px 0 rgba(0,0,0,.2)}
@@ -148,6 +150,7 @@
   .wallprev .frame.unframed{border:2px solid #d8d0c0;padding:0;box-shadow:3px 3px 0 rgba(0,0,0,.18)}
   #joyBtn.on{background:var(--ink);color:var(--sun)}
   @media(max-width:800px){
+    .adminlink{top:116px;width:96px}
     .paintwrap{grid-template-columns:1fr}.pal{grid-template-columns:repeat(8,1fr)}.pal button{width:100%;aspect-ratio:1;height:auto}
     .map{width:96px;height:96px}.viewer{flex-direction:column;gap:16px}.viewer img{max-width:88vw;max-height:52vh}
     .intro .wrap{grid-template-columns:1fr}.photos{height:300px}.detail{grid-template-columns:1fr}.wallprev{height:300px}

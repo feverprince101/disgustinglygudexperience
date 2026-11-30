@@ -26,7 +26,7 @@ const ART = [
   ['sketch-3','Piano Page',1011/1024,'Sketchbook'],    ['sketch-4','Spike Head',826/1024,'Sketchbook'],
   ['sketch-5','Gallery Wall',1021/1024,'Sketchbook'],  ['sketch-6','Red Room',982/1024,'Sketchbook'],
   ['sketch-7','Can I Say Something?',1024/1013,'Sketchbook'], ['sketch-8','Living Room Shrine',1024/1016,'Sketchbook'],
-].map(([f,t,a,k],i)=>({file:`sm/${f}.jpg`,key:f,title:t,aspect:a,kind:k,i,found:false}));
+].map(([f,t,a,k],i)=>({file:`sm/${f}.jpg`,key:f,title:(SET.titles||{})[f]||t,aspect:a,kind:k,i,found:false}));
 
 const C = { ink:0x1d1410, cobalt:0x2f56b0, red:0xb5402a, ochre:0xd99a3a, sun:0xf3c56b, cream:0xf6e6c8,
   clay:0xa9542f, leaf:0x5f8a3a, leafDk:0x3f6a2e, skin:0x7a4a2e, skin2:0x5a3420, teal:0x2f8a7a, pink:0xe58a8a };
@@ -387,9 +387,9 @@ const chickens=[]; for(let i=0;i<6;i++){ const c=new THREE.Group(); c.position.s
   const bk=at(mesh(new THREE.ConeGeometry(.04,.1,4),toon(C.sun),.1),0,.55,.3); bk.rotation.x=Math.PI/2; c.add(bk); c.add(at(mesh(new THREE.BoxGeometry(.03,.08,.1),toon(C.red),.1),0,.68,.16));
   c.userData={dir:rnd(0,6),t:rnd(0,3)}; scene.add(c); chickens.push(c); }
 const walkers=[];
-[[17.5,0,C.teal,'afro',false],[19,1.4,C.pink,'afro',true],[31,2.8,C.sun,'locs',false],[7.5,4.2,0xf6f1e4,'white',false],[7,5.1,C.red,'afro',true]].forEach(([r,a0,shirt,hair,dress],i)=>{
+[[17.5,0,C.teal,'afro',false],[19,1.4,C.pink,'afro',true],[6.5,2.8,C.sun,'locs',false],[7.5,4.2,0xf6f1e4,'white',false],[7,5.1,C.red,'afro',true]].forEach(([r,a0,shirt,hair,dress],i)=>{
   const p=person({shirt,hair,dress,netela:dress,skin:i%2?C.skin2:C.skin}); scene.add(p);
-  walkers.push({p,r,a:a0,speed:(i%2?1:-1)*rnd(.05,.09),cx:i===4?MK.x:(i===3?CAR.x:0),cz:i===4?MK.z:(i===3?CAR.z:0)}); });
+  walkers.push({p,r,a:a0,speed:(i%2?1:-1)*rnd(.05,.09),cx:i===4?MK.x:(i===3?CAR.x:i===2?CF.x:0),cz:i===4?MK.z:(i===3?CAR.z:i===2?CF.z:0)}); });
 
 /* -------- farm animals -------- */
 const animals=[];
@@ -558,20 +558,20 @@ function openItem(it){
   if(it.type==='art'){ const a=it.art; $('artImg').src=a.file; $('artT').textContent=a.title;
     $('artN').textContent=`${a.kind.toUpperCase()} · №${String(a.i+1).padStart(2,'0')} / 18`;
     $('artD').textContent=DESC[a.key]||''; $('artBuy').onclick=()=>{ closeAll(); openShop(a.i); };
-    $('artBuy').style.display=''; $('artView').classList.add('open'); if(!a.found){ a.found=true; updateFound(); } }
+    $('artBuy').style.display=''; $('artView').classList.add('open'); track('art_view',a.key); if(!a.found){ a.found=true; updateFound(); } }
   else if(it.type==='painting'){ const pt=it.pt; $('artImg').src=pt.img; $('artT').textContent=pt.title||'Untitled';
     $('artN').textContent='VISITOR PAINTING · COMMUNITY TREE'; $('artD').textContent=`Painted by ${pt.by||'a visitor'}.`; $('artBuy').style.display='none'; $('artView').classList.add('open'); }
   else if(it.type==='paint'){ $('pBy').value=$('pBy').value||myName||''; $('paintView').classList.add('open'); }
   else if(it.type==='cat') petCat();
-  else if(it.type==='about') $('aboutView').classList.add('open');
-  else if(it.type==='shop') openShop();
-  else if(it.type==='phone'){ ring(); $('contactView').classList.add('open'); }
-  else if(it.type==='cv') $('cvView').classList.add('open');
+  else if(it.type==='about'){ $('aboutView').classList.add('open'); track('coffee'); }
+  else if(it.type==='shop'){ openShop(); track('shop_open'); }
+  else if(it.type==='phone'){ ring(); $('contactView').classList.add('open'); track('contact'); }
+  else if(it.type==='cv'){ $('cvView').classList.add('open'); track('cv'); }
   else if(it.type==='car'){ honk(); toast('Beep beep! 🚗'); }
 }
 function closeAll(){ document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('open')); }
 document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o||e.target.classList.contains('close')) closeAll(); }));
-function updateFound(){ const n=ART.filter(a=>a.found).length; $('found').textContent=`${n} / 18 works found`; if(n===18) toast('🎉 You found all 18 works!',4000); }
+function updateFound(){ const n=ART.filter(a=>a.found).length; $('found').textContent=`${n} / ${ART.length} works found`; if(n&&n===ART.length) toast(`🎉 You found all ${n} works!`,4000); }
 
 let actx; const ac=()=>actx||(actx=new (window.AudioContext||window.webkitAudioContext)());
 function tone(f,d,type='square',when=0,vol=.08){ try{ const a=ac(),o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.value=f; g.gain.value=vol;
@@ -620,7 +620,7 @@ $('pFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const img=new
   img.src=URL.createObjectURL(f); e.target.value=''; };
 $('pHang').onclick=()=>{ const sm=document.createElement('canvas'); sm.width=450; sm.height=600; sm.getContext('2d').drawImage(pc,0,0,450,600);
   addPainting({img:sm.toDataURL('image/jpeg',.8),title:$('pTitle').value.trim()||'Untitled',by:$('pBy').value.trim()||myName||'a visitor'});
-  closeAll(); pReset(); $('pTitle').value=''; toast('🌳 Your painting is hanging under the community tree!',3800); };
+  track('paint'); closeAll(); pReset(); $('pTitle').value=''; toast('🌳 Your painting is hanging under the community tree!',3800); };
 
 /* ================= PRINT SHOP ================= */
 const fmt=n=>n.toLocaleString('en-US')+' '+CURRENCY;
@@ -701,7 +701,7 @@ function renderBag(){
   const upMsg=()=>$('msg').value=orderText(form()); ['fName','fPhone','fAddr','fNote'].forEach(id=>$(id).addEventListener('input',upMsg)); upMsg();
   const copy=async()=>{ try{ await navigator.clipboard.writeText($('msg').value); return true; }catch{ $('msg').select(); try{ return document.execCommand('copy'); }catch{ return false; } } };
   $('copyMsg').onclick=async()=>{ if(!ok(form())) return; toast(await copy()?'Message copied':'Select the message and copy it'); };
-  $('sendTg').onclick=async()=>{ if(!ok(form())) return; const c=await copy(); toast(c?'Message copied. Paste it in the Telegram chat.':'Copy the message, then paste it in Telegram.',4000);
+  $('sendTg').onclick=async()=>{ const f=form(); if(!ok(f)) return; saveOrder(f); const c=await copy(); toast(c?'Message copied. Paste it in the Telegram chat.':'Copy the message, then paste it in Telegram.',4000);
     window.open(`https://t.me/${ARTIST.telegram}`,'_blank','noopener'); };
   shopShow('bag');
 }
@@ -717,7 +717,7 @@ const remotes=new Map(),tagsEl=$('tags');
 function makeTag(name,me){ const d=document.createElement('div'); d.className='tag'+(me?' me':''); d.innerHTML='<span class="n"></span><span class="w">👋</span>'; d.querySelector('.n').textContent=name; tagsEl.appendChild(d); return d; }
 const myTag=makeTag('',true); myTag.style.display='none';
 function wave(){ if(mode!=='play') return; player.userData.waveT=2; myTag.classList.add('waving'); setTimeout(()=>myTag.classList.remove('waving'),2000);
-  net.send({t:'wave',id:myId,name:myName}); }
+  net.send({t:'wave',id:myId,name:myName}); track('wave'); }
 $('waveBtn').onclick=wave;
 function onNet(m){
   if(!m||m.id===myId) return;
@@ -740,6 +740,11 @@ async function startBackend(){
   try{
     const { createClient }=await import('https://esm.sh/@supabase/supabase-js@2');
     sb=createClient(BACKEND.url,BACKEND.key,{auth:{persistSession:false}});
+    if(!sessionStorage.getItem('compound-visit')){ sessionStorage.setItem('compound-visit','1');
+      let ref=null; try{ ref=document.referrer?new URL(document.referrer).hostname.slice(0,120):null; }catch{}
+      sb.from('visits').insert({visitor_id:VID,device:matchMedia('(pointer:coarse)').matches?'mobile':'desktop',referrer:ref}).then(({error})=>{ if(error) console.warn(error); }); }
+    if(evQueue.length) sb.from('events').insert(evQueue.splice(0)).then(()=>{});
+    loadNewArtworks();
     const ch=sb.channel('compound-village',{config:{broadcast:{self:false}}});
     ch.on('broadcast',{event:'m'},({payload})=>onNet(payload)).subscribe(st=>{ if(st==='SUBSCRIBED'){ rt=ch; lastSend=0; } });
     const { data,error }=await sb.from('paintings').select('title,painter,image_path').order('created_at',{ascending:false}).limit(SLOTS);
@@ -747,6 +752,27 @@ async function startBackend(){
     paintings=data.reverse().map(r=>({title:r.title,by:r.painter,img:sb.storage.from('paintings').getPublicUrl(r.image_path).data.publicUrl}));
     rehangAll();
   }catch(e){ console.warn('Backend unavailable, running offline',e); }
+}
+const VID=(()=>{ let v=localStorage.getItem('compound-vid'); if(!v){ v=Math.random().toString(36).slice(2)+Date.now().toString(36); localStorage.setItem('compound-vid',v); } return v; })();
+const evQueue=[];
+function track(type,ref){ const row={visitor_id:VID,type,ref:ref==null?null:String(ref).slice(0,80)};
+  if(sb) sb.from('events').insert(row).then(()=>{}); else if(BACKEND) evQueue.push(row); }
+let lastOrderSig='';
+function saveOrder(f){ if(!sb) return; const sig=JSON.stringify([bag,f]); if(sig===lastOrderSig) return; lastOrderSig=sig;
+  sb.from('orders').insert({customer_name:f.name.slice(0,80),phone:f.phone.slice(0,40),address:(f.addr||'').slice(0,200)||null,note:(f.note||'').slice(0,500)||null,
+    items:bag.map(b=>({title:itemName(b),size:b.size,framed:!!b.framed,qty:b.qty,price:b.price})),total:bag.reduce((s,b)=>s+b.price*b.qty,0)}).then(({error})=>{ if(error) console.warn(error); });
+  track('order'); }
+// display walls for artworks added from the admin page: along the path from the entrance to the courtyard
+const NEW_SLOTS=[[-5.5,38,Math.PI/2],[5.5,38,-Math.PI/2],[-5.5,34,Math.PI/2],[5.5,34,-Math.PI/2],[-5.5,30,Math.PI/2],[5.5,30,-Math.PI/2],[5.5,26,-Math.PI/2],
+  [-9.5,34,Math.PI/2],[9.5,34,-Math.PI/2],[-9.5,30,Math.PI/2],[9.5,30,-Math.PI/2]];
+async function loadNewArtworks(){
+  const {data,error}=await sb.from('artworks').select('id,title,description,kind,image_path,aspect').eq('visible',true).order('created_at',{ascending:false}).limit(NEW_SLOTS.length);
+  if(error||!data?.length) return;
+  data.forEach((r,n)=>{ const a={file:sb.storage.from('artworks').getPublicUrl(r.image_path).data.publicUrl,key:'db-'+r.id,title:r.title,aspect:r.aspect||.75,kind:r.kind,i:ART.length,found:false};
+    DESC[a.key]=r.description||''; ART.push(a);
+    const t=loader.load(a.file); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=4; artTex.push(t);
+    const [x,z,f]=NEW_SLOTS[n]; displayWall(x,z,f,a,[C.cream,0xf0dcb4,0xe7c79a][n%3]); });
+  mapItems.push({type:'label',x:0,z:31,text:'New works'}); updateFound();
 }
 async function savePainting(pt){
   try{
@@ -880,7 +906,7 @@ function ready(){ const b=$('enter'); b.disabled=false; b.textContent='Enter the
 $('enter').onclick=()=>{ $('intro').style.display='none'; mode='create'; player.position.set(0,0,46); player.rotation.y=Math.PI; $('creator').classList.add('open'); setTimeout(()=>$('nm').focus(),300); };
 $('go').onclick=()=>{ myName=($('nm').value.trim()||'Guest '+Math.floor(rnd(10,99))).slice(0,16);
   localStorage.setItem('compound-name',myName); localStorage.setItem('compound-look',JSON.stringify(look));
-  $('creator').classList.remove('open'); mode='play'; player.rotation.y=Math.PI; yaw=0; snapCam(); toast(`Welcome, ${myName}! Walk with W/S and A/D, or the 🕹 joystick.`,3800); };
+  $('creator').classList.remove('open'); mode='play'; track('enter'); player.rotation.y=Math.PI; yaw=0; snapCam(); toast(`Welcome, ${myName}! Walk with W/S and A/D, or the 🕹 joystick.`,3800); };
 $('nm').addEventListener('keydown',e=>{ if(e.key==='Enter') $('go').click(); });
 addEventListener('resize',()=>{ camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth,innerHeight); });
 
