@@ -80,7 +80,6 @@
     <label>PASSWORD</label><input id="lPass" type="password" autocomplete="current-password" minlength="8" required>
     <div style="margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn dark" id="lGo" type="submit">Log in</button>
-      <button class="linkbtn" id="lToggle" type="button">First time? Create your admin account</button>
     </div>
     <div class="msg" id="lMsg"></div>
   </form>
@@ -144,15 +143,9 @@ const fmtBr=n=>Number(n||0).toLocaleString('en-US')+' Br';
 const day=d=>new Date(d).toISOString().slice(0,10);
 
 /* ---------- login / sign-up ---------- */
-let signUp=false;
-$('lToggle').onclick=()=>{ signUp=!signUp; $('lGo').textContent=signUp?'Create admin account':'Log in';
-  $('lToggle').textContent=signUp?'Already have an account? Log in':'First time? Create your admin account';
-  $('lPass').autocomplete=signUp?'new-password':'current-password'; $('lMsg').textContent=''; };
 $('lForm').onsubmit=async e=>{ e.preventDefault(); const email=$('lEmail').value.trim(), password=$('lPass').value; const m=$('lMsg'); m.className='msg'; $('lGo').disabled=true;
   try{
-    if(signUp){ const {data,error}=await sb.auth.signUp({email,password}); if(error) throw error;
-      m.textContent=data.session?'Account created. Checking admin access…':'Account created. Check your email to confirm it, then log in here.'; if(data.session) await enter(); }
-    else { const {error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error; await enter(); }
+    const {error}=await sb.auth.signInWithPassword({email,password}); if(error) throw error; await enter();
   }catch(err){ m.className='msg err'; m.textContent=err.message||String(err); }
   $('lGo').disabled=false; };
 $('out').onclick=async()=>{ await sb.auth.signOut(); location.reload(); };
