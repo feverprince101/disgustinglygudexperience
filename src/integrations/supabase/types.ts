@@ -14,6 +14,114 @@ export type Database = {
   }
   public: {
     Tables: {
+      admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      artworks: {
+        Row: {
+          aspect: number
+          created_at: string
+          description: string
+          id: string
+          image_path: string
+          kind: string
+          title: string
+          visible: boolean
+        }
+        Insert: {
+          aspect?: number
+          created_at?: string
+          description?: string
+          id?: string
+          image_path: string
+          kind?: string
+          title: string
+          visible?: boolean
+        }
+        Update: {
+          aspect?: number
+          created_at?: string
+          description?: string
+          id?: string
+          image_path?: string
+          kind?: string
+          title?: string
+          visible?: boolean
+        }
+        Relationships: []
+      }
+      events: {
+        Row: {
+          created_at: string
+          id: string
+          ref: string | null
+          type: string
+          visitor_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          ref?: string | null
+          type: string
+          visitor_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          ref?: string | null
+          type?: string
+          visitor_id?: string | null
+        }
+        Relationships: []
+      }
+      orders: {
+        Row: {
+          address: string | null
+          created_at: string
+          customer_name: string | null
+          id: string
+          items: Json
+          note: string | null
+          phone: string | null
+          status: string
+          total: number
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          customer_name?: string | null
+          id?: string
+          items: Json
+          note?: string | null
+          phone?: string | null
+          status?: string
+          total: number
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          customer_name?: string | null
+          id?: string
+          items?: Json
+          note?: string | null
+          phone?: string | null
+          status?: string
+          total?: number
+        }
+        Relationships: []
+      }
       paintings: {
         Row: {
           created_at: string
@@ -41,12 +149,36 @@ export type Database = {
         }
         Relationships: []
       }
+      visits: {
+        Row: {
+          created_at: string
+          device: string | null
+          id: string
+          referrer: string | null
+          visitor_id: string
+        }
+        Insert: {
+          created_at?: string
+          device?: string | null
+          id?: string
+          referrer?: string | null
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string | null
+          id?: string
+          referrer?: string | null
+          visitor_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      is_admin: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
