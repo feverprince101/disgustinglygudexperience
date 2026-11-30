@@ -5,15 +5,15 @@ import { ParametricGeometry } from 'three/addons/geometries/ParametricGeometry.j
 /* ================= SETTINGS YOU CAN EDIT ================= */
 const ARTIST = { telegram:'nubianme', phone:'+251966221480', phoneLabel:'+251 96 622 1480', email:'feverprince101@gmail.com',
   instagram:'https://www.instagram.com/disgustinglygud/', igdm:'https://ig.me/m/disgustinglygud', whatsapp:'https://wa.me/251966221480' };
-const CURRENCY = 'Br';
-// PLACEHOLDER PRICES: change these to your real prices
-// price = print only, frame = extra for a frame (2,000–5,000 Br by size)
-const SIZES = [ {id:'A5',mm:'148 × 210 mm',price:500,  frame:2000, scale:.30},
-                {id:'A4',mm:'210 × 297 mm',price:900,  frame:2500, scale:.40},
-                {id:'A3',mm:'297 × 420 mm',price:1600, frame:3200, scale:.52},
-                {id:'A2',mm:'420 × 594 mm',price:2800, frame:4000, scale:.66},
-                {id:'A1',mm:'594 × 841 mm',price:4500, frame:5000, scale:.82} ];
-const CARD_PACK = { title:'Mini card pack', sub:'All 18 illustrations as small A6 cards', price:1200 };
+// Prices, card pack and artwork descriptions live in settings.js (easy to edit)
+const SET=window.COMPOUND_SETTINGS||{};
+const CURRENCY=SET.currency||'Br';
+const SCALE={A5:.30,A4:.40,A3:.52,A2:.66,A1:.82};
+const SIZES=(SET.sizes||[{id:'A5',mm:'148 × 210 mm',print:500,frame:2000},{id:'A4',mm:'210 × 297 mm',print:900,frame:2500},{id:'A3',mm:'297 × 420 mm',print:1600,frame:3200},
+  {id:'A2',mm:'420 × 594 mm',print:2800,frame:4000},{id:'A1',mm:'594 × 841 mm',print:4500,frame:5000}]).map(z=>({id:z.id,mm:z.mm,price:z.print,frame:z.frame,scale:SCALE[z.id]||.5}));
+const CARD_PACK=SET.cardPack||{title:'Mini card pack',sub:'All 18 illustrations as small A6 cards',price:1200};
+const DESC=SET.descriptions||{};
+const PLACEHOLDER_PRICES=SET.pricesArePlaceholders!==false;
 
 /* ================= ARTWORKS ================= */
 const ART = [
@@ -26,7 +26,7 @@ const ART = [
   ['sketch-3','Piano Page',1011/1024,'Sketchbook'],    ['sketch-4','Spike Head',826/1024,'Sketchbook'],
   ['sketch-5','Gallery Wall',1021/1024,'Sketchbook'],  ['sketch-6','Red Room',982/1024,'Sketchbook'],
   ['sketch-7','Can I Say Something?',1024/1013,'Sketchbook'], ['sketch-8','Living Room Shrine',1024/1016,'Sketchbook'],
-].map(([f,t,a,k],i)=>({file:`sm/${f}.jpg`,title:t,aspect:a,kind:k,i,found:false}));
+].map(([f,t,a,k],i)=>({file:`sm/${f}.jpg`,key:f,title:t,aspect:a,kind:k,i,found:false}));
 
 const C = { ink:0x1d1410, cobalt:0x2f56b0, red:0xb5402a, ochre:0xd99a3a, sun:0xf3c56b, cream:0xf6e6c8,
   clay:0xa9542f, leaf:0x5f8a3a, leafDk:0x3f6a2e, skin:0x7a4a2e, skin2:0x5a3420, teal:0x2f8a7a, pink:0xe58a8a };
@@ -472,7 +472,7 @@ addInteract({type:'paint',pos:new THREE.Vector3(easel.position.x+toC.x*2,0,easel
 mapItems.push({type:'label',x:CT.x,z:CT.z,text:'Paint'});
 const SLOTS=8, slots=[];
 for(let i=0;i<SLOTS;i++){ const a=i/SLOTS*Math.PI*2+.3; slots.push({x:CT.x+Math.cos(a)*3.4,z:CT.z+Math.sin(a)*3.4,g:null}); }
-let paintings=[]; try{ paintings=JSON.parse(localStorage.getItem('compound-paintings')||'[]'); }catch{}
+let paintings=[]; if(!window.COMPOUND_BACKEND){ try{ paintings=JSON.parse(localStorage.getItem('compound-paintings')||'[]'); }catch{} }
 function hangPainting(pt,idx){
   const sl=slots[idx%SLOTS];
   const g=new THREE.Group(); g.position.set(sl.x,0,sl.z); g.rotation.y=Math.atan2(sl.x-CT.x,sl.z-CT.z); scene.add(g);
@@ -487,9 +487,10 @@ function hangPainting(pt,idx){
 }
 function rehangAll(){ slots.forEach(sl=>{ if(sl.g){ scene.remove(sl.g); const k=interactables.indexOf(sl.item); if(k>=0) interactables.splice(k,1); sl.g=sl.sw=null; } });
   paintings.forEach((p,i)=>hangPainting(p,i)); }
-function addPainting(pt,share=true){ paintings.push(pt); while(paintings.length>SLOTS) paintings.shift();
-  try{ localStorage.setItem('compound-paintings',JSON.stringify(paintings)); }catch{}
-  rehangAll(); if(share&&chan) chan.postMessage({t:'paint',id:myId,pt}); }
+function addPainting(pt,share=true){ paintings.push(pt); while(paintings.length>SLOTS) paintings.shift(); rehangAll();
+  if(!share) return;
+  if(sb) savePainting(pt);   // upload to the backend so everyone sees it
+  else { try{ localStorage.setItem('compound-paintings',JSON.stringify(paintings)); }catch{} net.send({t:'paint',id:myId,pt}); } }
 rehangAll();
 
 /* ================= PLAYER & CHARACTER CREATOR ================= */
@@ -556,7 +557,7 @@ function openItem(it){
   moveTarget=pendingItem=null; marker.visible=false;
   if(it.type==='art'){ const a=it.art; $('artImg').src=a.file; $('artT').textContent=a.title;
     $('artN').textContent=`${a.kind.toUpperCase()} · №${String(a.i+1).padStart(2,'0')} / 18`;
-    $('artD').textContent='Placeholder: a short story about this piece will go here.'; $('artBuy').onclick=()=>{ closeAll(); openShop(a.i); };
+    $('artD').textContent=DESC[a.key]||''; $('artBuy').onclick=()=>{ closeAll(); openShop(a.i); };
     $('artBuy').style.display=''; $('artView').classList.add('open'); if(!a.found){ a.found=true; updateFound(); } }
   else if(it.type==='painting'){ const pt=it.pt; $('artImg').src=pt.img; $('artT').textContent=pt.title||'Untitled';
     $('artN').textContent='VISITOR PAINTING · COMMUNITY TREE'; $('artD').textContent=`Painted by ${pt.by||'a visitor'}.`; $('artBuy').style.display='none'; $('artView').classList.add('open'); }
@@ -649,7 +650,7 @@ function renderDetail(i){
       <div class="qty"><button id="qm">−</button><b id="qv">1</b><button id="qp">+</button></div>
       <div class="price" id="pr"></div>
       <button class="btn" id="add">Add to bag</button>
-      <p class="note">Prices shown are placeholders until Nebyou confirms them.</p></div></div>`;
+      ${PLACEHOLDER_PRICES?'<p class="note">Prices shown are placeholders until Nebyou confirms them.</p>':''}</div></div>`;
   const upd=()=>{ $('sz').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.id===size.id));
     const portrait=a.aspect<1; $('fr').style.width=(size.scale*(portrait?62:90))+'%'; $('fr').className='frame '+(framed?'framed':'unframed');
     $('fin').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.f==='1')===framed)); $('finF').textContent=`Framed +${fmt(size.frame)}`;
@@ -668,7 +669,7 @@ function renderPack(){
     <div class="wallprev" style="flex-wrap:wrap;gap:8px;padding:20px;align-content:center">${ART.map(a=>`<img src="${a.file}" alt="" style="width:15%;aspect-ratio:2/3;object-fit:cover;border:3px solid #fff;outline:2px solid #1d1410;transform:rotate(${(Math.random()*8-4).toFixed(1)}deg)">`).join('')}</div>
     <div><h2 style="font-family:Fraunces,serif;font-size:40px;line-height:1;margin:6px 0 10px">${CARD_PACK.title}</h2><p style="line-height:1.6">${CARD_PACK.sub}.</p>
     <div class="price">${fmt(CARD_PACK.price)}</div><button class="btn" id="add">Add to bag</button>
-    <p class="note">Price shown is a placeholder until Nebyou confirms it.</p></div></div>`;
+    ${PLACEHOLDER_PRICES?'<p class="note">Price shown is a placeholder until Nebyou confirms it.</p>':''}</div></div>`;
   $('bk').onclick=renderGrid;
   $('add').onclick=()=>{ const ex=bag.find(b=>b.art==='pack'); if(ex) ex.qty++; else bag.push({art:'pack',size:'A6 ×18',qty:1,price:CARD_PACK.price}); saveBag(); toast('Added the card pack'); renderBag(); };
   shopShow('detail');
@@ -708,14 +709,17 @@ saveBag();
 
 /* ================= MULTIPLAYER (prototype: tabs in the same browser) ================= */
 const myId=Math.random().toString(36).slice(2,9);
-const chan='BroadcastChannel' in window?new BroadcastChannel('compound-v1'):null;
+const BACKEND=window.COMPOUND_BACKEND||null;
+let sb=null, rt=null;
+const chan=(!BACKEND&&'BroadcastChannel' in window)?new BroadcastChannel('compound-v1'):null;
+const net={ send(m){ if(rt) rt.send({type:'broadcast',event:'m',payload:m}); else if(chan) chan.postMessage(m); } };
 const remotes=new Map(),tagsEl=$('tags');
 function makeTag(name,me){ const d=document.createElement('div'); d.className='tag'+(me?' me':''); d.innerHTML='<span class="n"></span><span class="w">👋</span>'; d.querySelector('.n').textContent=name; tagsEl.appendChild(d); return d; }
 const myTag=makeTag('',true); myTag.style.display='none';
 function wave(){ if(mode!=='play') return; player.userData.waveT=2; myTag.classList.add('waving'); setTimeout(()=>myTag.classList.remove('waving'),2000);
-  chan?.postMessage({t:'wave',id:myId,name:myName}); }
+  net.send({t:'wave',id:myId,name:myName}); }
 $('waveBtn').onclick=wave;
-if(chan) chan.onmessage=({data:m})=>{
+function onNet(m){
   if(!m||m.id===myId) return;
   if(m.t==='paint'){ addPainting(m.pt,false); toast(`${m.pt.by||'Someone'} hung a painting on the community tree 🌳`); return; }
   if(m.t==='bye'){ const r=remotes.get(m.id); if(r){ scene.remove(r.p); r.tag.remove(); remotes.delete(m.id); updateOnline(); } return; }
@@ -726,10 +730,34 @@ if(chan) chan.onmessage=({data:m})=>{
   if(m.t==='s'){ r.x=m.x; r.z=m.z; r.rot=m.r; r.moving=m.moving; const n=r.tag.querySelector('.n'); if(n.textContent!==m.name) n.textContent=m.name; }
   if(m.t==='wave'){ r.p.userData.waveT=2; r.tag.classList.add('waving'); setTimeout(()=>r.tag.classList.remove('waving'),2000);
     if(Math.hypot(r.p.position.x-player.position.x,r.p.position.z-player.position.z)<18) toast(`👋 ${m.name} waved at you. Press Q to wave back.`); }
-};
+}
+if(chan) chan.onmessage=({data})=>onNet(data);
 function updateOnline(){ $('online').textContent=`👥 ${remotes.size+1} here`; }
-addEventListener('beforeunload',()=>chan?.postMessage({t:'bye',id:myId}));
+addEventListener('pagehide',()=>net.send({t:'bye',id:myId}));
 let lastSend=0;
+async function startBackend(){
+  if(!BACKEND) return;
+  try{
+    const { createClient }=await import('https://esm.sh/@supabase/supabase-js@2');
+    sb=createClient(BACKEND.url,BACKEND.key,{auth:{persistSession:false}});
+    const ch=sb.channel('compound-village',{config:{broadcast:{self:false}}});
+    ch.on('broadcast',{event:'m'},({payload})=>onNet(payload)).subscribe(st=>{ if(st==='SUBSCRIBED'){ rt=ch; lastSend=0; } });
+    const { data,error }=await sb.from('paintings').select('title,painter,image_path').order('created_at',{ascending:false}).limit(SLOTS);
+    if(error) throw error;
+    paintings=data.reverse().map(r=>({title:r.title,by:r.painter,img:sb.storage.from('paintings').getPublicUrl(r.image_path).data.publicUrl}));
+    rehangAll();
+  }catch(e){ console.warn('Backend unavailable, running offline',e); }
+}
+async function savePainting(pt){
+  try{
+    const blob=await (await fetch(pt.img)).blob(), path=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`;
+    const up=await sb.storage.from('paintings').upload(path,blob,{contentType:'image/jpeg'}); if(up.error) throw up.error;
+    const ins=await sb.from('paintings').insert({title:(pt.title||'Untitled').slice(0,60),painter:(pt.by||'a visitor').slice(0,30),image_path:path}); if(ins.error) throw ins.error;
+    const shared={title:pt.title,by:pt.by,img:sb.storage.from('paintings').getPublicUrl(path).data.publicUrl};
+    net.send({t:'paint',id:myId,pt:shared});
+  }catch(e){ console.warn(e); toast('Your painting is hanging here, but it could not be shared. Please try again.',4500); }
+}
+startBackend();
 
 /* ================= MINIMAP ================= */
 const mc=$('map').getContext('2d');
@@ -837,7 +865,7 @@ function step(){
   for(const a of artMeshes) a.mesh.scale.lerp(target&&target.art===a?big:one,.15);
 
   const now=performance.now();
-  if(chan&&mode==='play'&&now-lastSend>100){ lastSend=now; chan.postMessage({t:'s',id:myId,name:myName,look,x:+p.position.x.toFixed(2),z:+p.position.z.toFixed(2),r:+p.rotation.y.toFixed(2),moving:speed>.1}); }
+  if((rt||chan)&&mode==='play'&&(now-lastSend>(speed>.1?150:2000)||(speed>.1)!==step.lastMoving)){ lastSend=now; step.lastMoving=speed>.1; net.send({t:'s',id:myId,name:myName,look,x:+p.position.x.toFixed(2),z:+p.position.z.toFixed(2),r:+p.rotation.y.toFixed(2),moving:speed>.1}); }
   for(const [id,r] of remotes){ if(now-r.last>6000){ scene.remove(r.p); r.tag.remove(); remotes.delete(id); updateOnline(); continue; }
     r.p.position.x+=(r.x-r.p.position.x)*Math.min(1,dt*10); r.p.position.z+=(r.z-r.p.position.z)*Math.min(1,dt*10);
     r.p.rotation.y+=angDiff(r.rot,r.p.rotation.y)*Math.min(1,dt*10); animatePerson(r.p,r.moving?1:0,t,dt); placeTag(r.tag,r.p,2.75); }

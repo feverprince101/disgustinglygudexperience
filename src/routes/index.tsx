@@ -1,13 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect } from "react";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
 function Index() {
-  useEffect(() => {
-    window.location.replace("/compound/index.html");
-  }, []);
-  return null;
+  return (
+    <iframe
+      src="/compound/index.html"
+      title="The Compound — Nebyou Elias"
+      allow="autoplay; fullscreen"
+      style={{ position: "fixed", inset: 0, width: "100%", height: "100%", border: "none" }}
+    />
+  );
 }
