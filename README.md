@@ -1,40 +1,55 @@
-# Disgustinglygudexperience
+# The Compound
 
-Project name: "The Compound". This project is a finished standalone 3D web experience (vanilla JS + three.js from unpkg via an importmap). I've attached the-compound.zip containing everything. Do NOT design, rewrite, refactor, convert to React, reformat or "improve" any of it — copy it byte-for-byte.
+An interactive 3D virtual art gallery by Nebyou Elias, inspired by the architecture and communal spaces of Ethiopia.
 
-1. Unzip the attached the-compound.zip into public/compound/ so that these exist exactly as in the zip:
-   - public/compound/index.html
-   - public/compound/compound.css
-   - public/compound/compound.js
-   - public/compound/sm/*.jpg (18 images)
-   - public/compound/me/*.jpg (4 images)
-   Verify with cmp/sha that every file is identical to the zip contents.
+**[Explore the live experience](https://disgustinglygudexperience.lovable.app/compound/index.html)**
 
-2. In src/App.tsx (or the router file), make BOTH "/" and "/compound" immediately do window.location.replace('/compound/index.html') so anyone opening the site lands on the 3D page. Keep the catch-all 404 route.
+## About
 
-3. Set the root index.html <title> to "The Compound — Nebyou Elias". Don't build any other pages, components or UI.
+The Compound recreates an outdoor gallery in a village of gojo bets. Visitors can walk through the village, discover artworks, visit the market, sit for coffee, create paintings, and explore a shared digital space. The project combines visual art, cultural storytelling, and browser-based 3D interaction.
 
-Reply with the list of files created/changed.
+The wider aim is to lower the barriers for independent artists to create immersive, culturally relevant exhibition experiences on the web, without relying on a dedicated physical gallery or a native application.
 
-This project was built with [Lovable](https://lovable.dev).
+## Features
 
-**Live app**: https://disgustinglygudexperience.lovable.app
+- Interactive 3D village and artwork discovery
+- Keyboard, mouse, and mobile joystick navigation
+- Real-time visitor presence and wave interactions
+- Visitor painting and exhibition tools
+- Art print discovery and ordering flows
+- Artist administration tools
 
-## Build with Lovable
+## Technology
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/e9c4ca7a-fdd7-4059-9801-814acf734241).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Vanilla JavaScript, HTML and CSS for the standalone experience
+- Three.js for browser-based 3D rendering
+- TanStack Start and TypeScript for the hosting application
+- Supabase for data, storage, authentication and realtime interactions
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+Clone the repository and install the dependencies using Bun (the project includes a Bun lockfile):
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+git clone https://github.com/feverprince101/disgustinglygudexperience.git
+cd disgustinglygudexperience
+bun install
+bun run dev
 ```
+
+Open the local URL printed by the development server and visit `/compound/index.html`. Backend-dependent features require your own configured Supabase project; do not use production service-role credentials in the browser.
+
+## Project structure
+
+- `public/compound/` — standalone 3D experience, styling, scripts and art assets
+- `src/` — application and hosting routes
+- `supabase/` — backend configuration and related files
+- `drizzle/` — database migration files
+
+## Status and contributions
+
+The Compound is an independently maintained project with a live prototype. Contributions, suggestions and bug reports are welcome when the repository is opened for public collaboration. Please do not include personal visitor data, private credentials or production database information in issues or pull requests.
+
+## Artwork and licensing
+
+Original artworks, photographs and branding are not automatically licensed for reuse. A separate software license and asset usage policy should be established before public redistribution of the project.
